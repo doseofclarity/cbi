@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CHN White Book: Community‑Based Interventions – PHN Module</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #2b6e4f; border-radius: 8px; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .nav-btn.active { background-color: #d1fae5; color: #064e3b; border-right: 4px solid #059669; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { cbi: { light: '#d1fae5', DEFAULT: '#059669', dark: '#064e3b' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-cbi-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40"><i class="fa-solid fa-bars text-2xl"></i></button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none"><i class="fa-solid fa-hands-helping mr-2"></i> Community Interventions</h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-all duration-300 shrink-0 border-r border-slate-200 overflow-y-auto">
+        <div class="p-6 bg-gradient-to-br from-cbi-dark to-cbi text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-hands-helping text-cbi-light mr-2"></i> Community‑Based Interventions</h1>
+            <p class="text-sm text-slate-300 mt-1">CHN White Book · PHN Guide</p>
+        </div>
+        <div class="flex-1 py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Start</button></li>
+                <li><button onclick="showSection('overview')" id="btn-overview" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 1. CBI Overview & Principles (10 Qs)</button></li>
+                <li><button onclick="showSection('strategies')" id="btn-strategies" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chalkboard-user w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 2. Key Strategies & PHC (10 Qs)</button></li>
+                <li><button onclick="showSection('stages')" id="btn-stages" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 3. Stages of Community Organizing (10 Qs)</button></li>
+                <li><button onclick="showSection('examples')" id="btn-examples" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-people-arrows w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 4. CBI Examples (CBR, HP) (10 Qs)</button></li>
+                <li><button onclick="showSection('phnrole')" id="btn-phnrole" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 5. PHN Role in CBI (10 Qs)</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 6. Mnemonic Appendix</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-cbi mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-cbi"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-cbi-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5"><i class="fa-solid fa-hand-holding-heart text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-cbi-light mb-6"><i class="fa-solid fa-hands-helping text-5xl"></i></div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase">CHN White Book · PHN Core Competency</h3>
+                        <h1 class="text-4xl md:text-6xl font-black leading-tight drop-shadow-md">Community‑Based<br>Interventions</h1>
+                        <p class="text-lg max-w-2xl mx-auto mt-6 text-slate-200">Empowering communities through participatory action, health promotion, and sustainable programs. Based on Primary Health Care and community organizing principles.</p>
+                        <button onclick="unlockFirstSection()" class="mt-10 bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-12 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto">Begin Module <i class="fa-solid fa-arrow-right ml-3"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1: Overview & Principles -->
+            <section id="overview" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-cbi pb-3"><i class="fa-solid fa-book-open text-cbi mr-4"></i> Community‑Based Interventions: Overview & Principles</h2>
+                    <div class="bg-cbi-light/20 border-l-4 border-cbi p-4 rounded-r mb-6">Community‑based interventions (CBI) are strategies implemented <span class="reveal-text font-bold">with and within communities</span>, emphasizing local ownership, participation, and sustainability. They address determinants of health at the grassroots level (CHN White Book, Chapter I & III).</div>
+                    <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                        <li><strong>Key principles:</strong> Community participation, empowerment, intersectoral collaboration, appropriateness, sustainability.</li>
+                        <li><strong>Rooted in Primary Health Care (PHC)</strong> – Alma Ata Declaration, LOI 949 "Health in the Hands of the People".</li>
+                        <li><strong>Goal:</strong> Enable communities to identify problems, mobilize resources, and implement solutions with minimal external dependency.</li>
+                    </ul>
+                    <button onclick="openQuiz('overview')" class="mt-8 w-full bg-cbi text-white font-black py-4 rounded-xl shadow-md hover:bg-cbi-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Key Strategies & PHC -->
+            <section id="strategies" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-cbi pb-3"><i class="fa-solid fa-chalkboard-user text-cbi mr-4"></i> Key Strategies & Primary Health Care</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><h3 class="font-bold text-lg">PHC Strategies (LOI 949)</h3><ul class="list-disc pl-5"><li>Reorientation of health system</li><li>Effective preparation & enabling process</li><li>Mobilization of people</li><li>Appropriate technology</li><li>Community organization</li><li>Intra‑ & intersectoral linkages</li><li>Partnership approach</li></ul></div>
+                        <div><h3 class="font-bold text-lg">Four Cornerstones of PHC</h3><ul class="list-disc pl-5"><li>Active community participation</li><li>Intra‑ and intersectoral linkages</li><li>Use of appropriate technology</li><li>Support mechanism made available</li></ul></div>
+                    </div>
+                    <div class="mt-4 p-3 bg-amber-50 rounded-lg">Example: Botika ng Barangay, Community‑Based Rehabilitation (CBR), Healthy Lifestyle advocacy, Barangay Health Workers (BHW) programs.</div>
+                    <button onclick="openQuiz('strategies')" class="mt-8 w-full bg-cbi text-white font-black py-4 rounded-xl shadow-md hover:bg-cbi-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Stages of Community Organizing -->
+            <section id="stages" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-cbi pb-3"><i class="fa-solid fa-chart-line text-cbi mr-4"></i> Stages of Community Organizing (CO Process)</h2>
+                    <ol class="list-decimal pl-6 space-y-3 font-medium">
+                        <li><strong>Pre‑entry / Social preparation</strong> – Area selection, courtesy calls, building rapport.</li>
+                        <li><strong>Entry / Integration</strong> – Living with community, participatory observation.</li>
+                        <li><strong>Community study / Diagnosis</strong> – Participatory assessment, problem identification.</li>
+                        <li><strong>Core group formation</strong> – Identifying natural leaders, training.</li>
+                        <li><strong>Organization building</strong> – Structuring committees, bylaws, action planning.</li>
+                        <li><strong>Implementation / Action phase</strong> – Launching community projects.</li>
+                        <li><strong>Evaluation & sustenance</strong> – Monitoring, feedback, phase‑out with community ownership.</li>
+                    </ol>
+                    <div class="mt-4 bg-slate-100 p-3 rounded-lg italic">"Community organizing is a means of mobilizing people to solve their own problems." – CHN White Book, Chapter III.</div>
+                    <button onclick="openQuiz('stages')" class="mt-8 w-full bg-cbi text-white font-black py-4 rounded-xl shadow-md hover:bg-cbi-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Examples of CBI (CBR, HP) -->
+            <section id="examples" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-cbi pb-3"><i class="fa-solid fa-people-arrows text-cbi mr-4"></i> Examples of Community‑Based Interventions</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-emerald-50 p-4 rounded-xl"><h3 class="font-bold">Community‑Based Rehabilitation (CBR)</h3><p>For persons with disabilities – uses local resources, family care, technical aids, livelihood training. DOH program since 1992, anchored on Magna Carta for Disabled Persons (RA 7277).</p></div>
+                        <div class="bg-emerald-50 p-4 rounded-xl"><h3 class="font-bold">Healthy Lifestyle / Healthy Communities</h3><p>Physical activity promotion, smoking cessation groups, nutrition gardens, barangay ordinances on smoking, walking lanes.</p></div>
+                        <div class="bg-emerald-50 p-4 rounded-xl"><h3 class="font-bold">Voluntary Blood Donor Program</h3><p>Mobilizing "walking blood donors" through community organization, linking RHUs to blood banks.</p></div>
+                        <div class="bg-emerald-50 p-4 rounded-xl"><h3 class="font-bold">Botika ng Barangay & Herbal Medicine</h3><p>Community‑managed drug outlets, use of DOH‑approved medicinal plants (Lagundi, Sambong, etc.) as low‑cost interventions.</p></div>
+                    </div>
+                    <button onclick="openQuiz('examples')" class="mt-8 w-full bg-cbi text-white font-black py-4 rounded-xl shadow-md hover:bg-cbi-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- SECTION 5: PHN Role in CBI -->
+            <section id="phnrole" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-cbi pb-3"><i class="fa-solid fa-user-nurse text-cbi mr-4"></i> PHN Role in Community‑Based Interventions</h2>
+                    <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                        <li><strong>Community Organizer:</strong> Facilitates core group formation, trains BHWs, mobilizes community assemblies.</li>
+                        <li><strong>Health Educator & Advocate:</strong> Promotes healthy lifestyles, interprets health data to community, advocates for enabling policies.</li>
+                        <li><strong>Facilitator of Participatory Assessment:</strong> Uses tools like community mapping, focus groups, and problem tree.</li>
+                        <li><strong>Coordinator:</strong> Links LGUs, NGOs, schools, and private sector for intersectoral action.</li>
+                        <li><strong>Capacity Builder:</strong> Trains community volunteers, ensures sustainability through skills transfer.</li>
+                        <li><strong>Researcher:</strong> Documents best practices, participates in action research.</li>
+                    </ul>
+                    <div class="bg-cbi-light/30 mt-4 p-3 rounded-lg text-center">"The PHN is a catalyst for community empowerment – enabling people to increase control over their health determinants." – NLPGN Standards</div>
+                    <button onclick="openQuiz('phnrole')" class="mt-8 w-full bg-cbi text-white font-black py-4 rounded-xl shadow-md hover:bg-cbi-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- SECTION 6: Mnemonics -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-cbi pb-3"><i class="fa-solid fa-brain text-cbi mr-4"></i> Mnemonic Appendix</h2>
+                    <div class="overflow-x-auto rounded-xl border">
+                        <table class="w-full text-left text-sm md:text-base"><thead class="bg-cbi-dark text-white"><tr><th class="p-3">Topic</th><th class="p-3">Mnemonic</th><th class="p-3">Meaning</th></tr></thead>
+                        <tbody><tr><td class="p-3 font-semibold">PHC cornerstones</td><td class="font-black">P I A S</td><td class="reveal-text">Participation, Intersectoral, Appropriate technology, Support mechanism</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">Stages of CO</td><td class="font-black">P E C C O I E</td><td class="reveal-text">Pre‑entry, Entry, Community study, Core group, Organization, Implementation, Evaluation</td></tr>
+                        <tr><td class="p-3 font-semibold">PHC elements (8)</td><td class="font-black">E C I M H F T E</td><td class="reveal-text">Environmental sanitation, Control of CD, Immunization, Maternal/Child Health, Health education, Food/nutrition, Treatment/emergency, Endemic diseases, Essential drugs</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">CBI principles</td><td class="font-black">P E A I S</td><td class="reveal-text">Participation, Empowerment, Appropriate technology, Intersectoral, Sustainability</td></tr>
+                        </tbody></table>
+                    </div>
+                    <button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl shadow-md hover:bg-amber-400 text-lg"><i class="fa-solid fa-graduation-cap mr-3"></i> Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL QUIZ SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Comprehensive Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8">Covers all 5 modules (10 questions each). 75% required to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-cbi-dark text-white font-black py-4 rounded-xl shadow-md hover:bg-cbi text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score ≥75% to unlock next section.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-cbi text-white font-bold py-4 rounded-xl shadow-lg text-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100 border"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // ========== 10-QUESTION QUIZZES PER SECTION (Community‑Based Interventions) ==========
+        const quizzes = {
+            overview: { title: 'Quiz 1: CBI Overview & Principles (10 items)', next: 'strategies', questions: [
+                { q: "Community‑based interventions are best defined as:", options: ["Hospital‑centric medical treatments", "Strategies implemented with and within communities, emphasizing local ownership", "Top‑down government mandates", "Individual counselling sessions"], ans: 1 },
+                { q: "Which principle is central to CBI?", options: ["Community participation", "Paternalism", "Curative focus only", "Exclusion of local leaders"], ans: 0 },
+                { q: "The Alma Ata Declaration of 1978 is associated with:", options: ["Primary Health Care", "Tuberculosis control", "Surgery", "Pharmacy"], ans: 0 },
+                { q: "LOI 949 (1979) in the Philippines established:", options: ["Primary Health Care as a strategy", "National Health Insurance", "Clean Air Act", "Nursing Act"], ans: 0 },
+                { q: "Which of the following is a goal of CBI?", options: ["Enable communities to identify and solve health problems with minimal external dependency", "Replace all hospital services", "Promote only curative medicine", "Eliminate community involvement"], ans: 0 },
+                { q: "Sustainability in CBI means:", options: ["Community can continue program after external support ends", "Program depends on foreign aid forever", "Only government funds the program", "No need for evaluation"], ans: 0 },
+                { q: "Intersectoral collaboration refers to:", options: ["Coordination among health, education, agriculture, etc.", "Only health sector work", "Private hospitals only", "International agencies only"], ans: 0 },
+                { q: "Appropriate technology in PHC means:", options: ["Cost‑effective, culturally acceptable, locally available", "High‑tech expensive machines", "Foreign equipment only", "No technology"], ans: 0 },
+                { q: "Empowerment in CBI is defined as:", options: ["Community gaining control over health determinants and decisions", "Nurse making all decisions", "Government dictating actions", "Passive acceptance"], ans: 0 },
+                { q: "Which Philippine law devolved health services and reinforced community‑based approaches?", options: ["RA 7160 (Local Government Code)", "RA 9173", "RA 6713", "RA 1082"], ans: 0 }
+            ] },
+            strategies: { title: 'Quiz 2: Key Strategies & PHC (10 items)', next: 'stages', questions: [
+                { q: "Which of the following is a cornerstone of PHC?", options: ["Active community participation", "Tertiary hospital construction", "Expensive technology", "Specialist‑only clinics"], ans: 0 },
+                { q: "The four cornerstones of PHC include all EXCEPT:", options: ["Use of appropriate technology", "Support mechanism", "Private profit motive", "Intra‑ and intersectoral linkages"], ans: 2 },
+                { q: "What does 'appropriate technology' in PHC emphasize?", options: ["Affordable, local, sustainable solutions", "Highest cost equipment", "Imported machines", "Complex procedures"], ans: 0 },
+                { q: "Which strategy involves training and deploying community volunteers?", options: ["Barangay Health Worker program", "Tertiary referral", "Medical tourism", "Specialty hospital"], ans: 0 },
+                { q: "Botika ng Barangay is an example of:", options: ["Community‑managed drug outlet", "Private pharmacy", "Hospital pharmacy", "Online medicine shop"], ans: 0 },
+                { q: "The PHC approach was adopted in the Philippines through:", options: ["Letter of Instruction (LOI) 949", "RA 1082", "RA 7160", "PD 856"], ans: 0 },
+                { q: "Which element is NOT part of the eight PHC elements?", options: ["Immunization", "Maternal and child health", "Cardiac surgery", "Control of communicable diseases"], ans: 2 },
+                { q: "Support mechanism in PHC refers to:", options: ["Resources, supervision, logistics to enable community action", "Foreign aid only", "Hospital buildings", "Exclusive medical care"], ans: 0 },
+                { q: "Partnership approach in PHC means:", options: ["Health workers and community as equal partners", "Nurse as sole decision maker", "Community as passive recipient", "No collaboration"], ans: 0 },
+                { q: "Which of the following is a successful community‑based health project in the Philippines?", options: ["Community‑Based Rehabilitation for PWDs", "Open heart surgery centers", "Tertiary medical centers only", "Export of nurses"], ans: 0 }
+            ] },
+            stages: { title: 'Quiz 3: Stages of Community Organizing (10 items)', next: 'examples', questions: [
+                { q: "The first stage of community organizing is:", options: ["Pre‑entry / social preparation", "Evaluation", "Implementation", "Core group formation"], ans: 0 },
+                { q: "During the 'entry' stage, the nurse should:", options: ["Build rapport, integrate with community, observe", "Immediately implement programs", "Conduct formal evaluation", "End the project"], ans: 0 },
+                { q: "Core group formation involves:", options: ["Identifying natural leaders and training them", "Creating a hospital board", "Purchasing equipment", "Hiring doctors"], ans: 0 },
+                { q: "Participatory community diagnosis is done during which stage?", options: ["Community study", "Pre‑entry", "Phase‑out", "Core group formation"], ans: 0 },
+                { q: "The stage where community structures (committees, bylaws) are established is:", options: ["Organization building", "Pre‑entry", "Evaluation", "Implementation"], ans: 0 },
+                { q: "Which stage focuses on launching community projects (e.g., health fairs, sanitation drives)?", options: ["Implementation / Action phase", "Pre‑entry", "Phase‑out", "Social preparation"], ans: 0 },
+                { q: "Evaluation and sustenance stage aims to:", options: ["Ensure community ownership and continue gains", "Terminate all activities", "Blame the community", "Hire external evaluators only"], ans: 0 },
+                { q: "What is the purpose of social preparation?", options: ["Build awareness, trust, and willingness to participate", "Collect blood samples", "Perform surgery", "Build hospitals"], ans: 0 },
+                { q: "Which stage involves phasing out external facilitators while community takes over?", options: ["Sustenance / phase‑out", "Entry", "Core group formation", "Community study"], ans: 0 },
+                { q: "In community organizing, 'integration' means:", options: ["Living and working alongside community members", "Isolating the nurse", "Using only online communication", "Avoiding contact"], ans: 0 }
+            ] },
+            examples: { title: 'Quiz 4: CBI Examples (CBR, HP) (10 items)', next: 'phnrole', questions: [
+                { q: "Community‑Based Rehabilitation (CBR) primarily serves:", options: ["Persons with disabilities", "Pregnant women only", "Newborns", "Elderly without disability"], ans: 0 },
+                { q: "CBR uses which approach?", options: ["Local resources, family care, livelihood training", "Institutionalization only", "Expensive high‑tech rehab", "Foreign specialists only"], ans: 0 },
+                { q: "The legal basis for CBR in the Philippines includes:", options: ["RA 7277 (Magna Carta for Disabled Persons)", "RA 9173", "RA 6713", "RA 1082"], ans: 0 },
+                { q: "Healthy lifestyle interventions include all EXCEPT:", options: ["Promoting cigarette smoking", "Physical activity programs", "Smoking cessation support", "Nutrition gardens"], ans: 0 },
+                { q: "Botika ng Barangay aims to:", options: ["Provide low‑cost generic medicines", "Sell only branded drugs", "Replace all pharmacies", "Sell herbal medicine only"], ans: 0 },
+                { q: "Which DOH‑approved herbal medicine is used as an anti‑hypertensive?", options: ["Sambong (diuretic)", "Lagundi (cough)", "Akapulko (antifungal)", "Bayabas (wound wash)"], ans: 0 },
+                { q: "Voluntary blood donor program encourages:", options: ["Community members to donate blood on call", "Paid donors only", "Importation of blood", "Blood from animals"], ans: 0 },
+                { q: "Which intervention involves community‑managed drug outlets with trained BHW aides?", options: ["Botika ng Barangay", "RHU pharmacy", "Private drugstore", "Hospital pharmacy"], ans: 0 },
+                { q: "The 'Healthy Workplace' initiative is an example of:", options: ["Community‑based intervention in occupational setting", "Hospital program", "School program only", "Agricultural extension"], ans: 0 },
+                { q: "Which of the following is a community‑based mental health strategy?", options: ["Crisis support groups, BHW training on mental health first aid", "Only institutionalization", "Electroshock only", "No community care"], ans: 0 }
+            ] },
+            phnrole: { title: 'Quiz 5: PHN Role in CBI (10 items)', next: 'mnemonics', questions: [
+                { q: "As a community organizer, the PHN:", options: ["Facilitates core group formation, trains BHWs", "Performs surgery", "Drives ambulance", "Only does clerical work"], ans: 0 },
+                { q: "Which role involves linking LGUs, NGOs, and private sector?", options: ["Coordinator", "Surgeon", "Pharmacist", "Radiologist"], ans: 0 },
+                { q: "Capacity building for the community includes:", options: ["Training community volunteers, skills transfer", "Prescribing medications", "Building hospitals alone", "Hiring foreign experts"], ans: 0 },
+                { q: "The PHN as an advocate in CBI would:", options: ["Lobby for smoke‑free ordinances, present evidence to local boards", "Ignore community needs", "Only follow orders", "Avoid policy work"], ans: 0 },
+                { q: "Participatory assessment tools used by PHN include:", options: ["Community mapping, focus groups, problem tree", "Only stethoscope", "Only blood pressure apparatus", "Laboratory microscope only"], ans: 0 },
+                { q: "Which function is central to sustaining CBI?", options: ["Transfer of skills and leadership to community", "Permanent external control", "Dependence on foreign funding", "No evaluation"], ans: 0 },
+                { q: "The PHN's research role in CBI is to:", options: ["Document best practices, conduct action research", "Perform clinical trials without consent", "Ignore data", "Only use secondary data"], ans: 0 },
+                { q: "In community assemblies, the PHN primarily acts as:", options: ["Facilitator, not commander", "Dictator", "Judge", "Police"], ans: 0 },
+                { q: "When the PHN helps community write a barangay ordinance on solid waste management, she is performing:", options: ["Advocacy and policy support", "Medical treatment", "Pharmacy", "Nutrition therapy"], ans: 0 },
+                { q: "The ultimate goal of PHN in CBI is:", options: ["Community self‑reliance and empowerment", "Making the community dependent on nurse", "Maximizing nurse's salary", "Building many clinics"], ans: 0 }
+            ] }
+        };
+
+        // Build final 50-item exam (10 from each of the 5 sections)
+        let finalQuestions = [];
+        for(let sec of ['overview','strategies','stages','examples','phnrole']) {
+            finalQuestions = finalQuestions.concat(quizzes[sec].questions.slice(0,10));
+        }
+        while(finalQuestions.length < 50) finalQuestions.push({ q: "Community participation in health programs means:", options: ["Community members are involved in decision‑making and implementation", "Community only follows orders", "No role for community", "Only barangay captain decides"], ans: 0 });
+        quizzes['final_quiz'] = { title: 'Final 50‑Item Exam: Community‑Based Interventions Mastery', next: null, questions: finalQuestions };
+
+        let currentQuiz = null;
+        function unlockFirstSection() { if(!unlockedSections.includes('overview')) { unlockedSections.push('overview'); updateSidebarUI(); } showSection('overview'); }
+        function showSection(id) {
+            if(!unlockedSections.includes(id) && id !== 'home') { alert("You must pass the previous section quiz (≥75%) to unlock this content."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('btn-'+id);
+            if(activeBtn) activeBtn.classList.add('active');
+            if(window.innerWidth < 768) document.getElementById('sidebar')?.classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            const all = ['home','overview','strategies','stages','examples','phnrole','mnemonics','final_quiz_sec'];
+            all.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lockIcon = btn.querySelector('.fa-lock'), mainIcon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') {
+                    btn.classList.remove('locked-section');
+                    if(lockIcon) lockIcon.classList.add('hidden');
+                    if(mainIcon) mainIcon.classList.remove('hidden');
+                } else {
+                    btn.classList.add('locked-section');
+                    if(lockIcon) lockIcon.classList.remove('hidden');
+                    if(mainIcon) mainIcon.classList.add('hidden');
+                }
+            });
+        }
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId;
+            const qd = quizzes[sectionId];
+            if(!qd) return;
+            document.getElementById('quiz-title').innerText = qd.title;
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            qd.questions.forEach((q, idx) => {
+                let html = `<div class="bg-slate-50 p-4 rounded-xl border mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`;
+                q.options.forEach((opt, oi) => {
+                    html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-cbi"><span>${opt}</span></label>`;
+                });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`;
+                container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const isCorrect = selected && parseInt(selected.value) === qd.questions[i].ans;
+                if(isCorrect) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv) {
+                    fbDiv.classList.remove('hidden');
+                    const correctAns = qd.questions[i].options[qd.questions[i].ans];
+                    if(isCorrect) { fbDiv.innerHTML = `<span class="text-green-700"><i class="fa-regular fa-circle-check"></i> Correct!</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); fbDiv.parentElement?.classList.remove('quiz-feedback-wrong'); }
+                    else { const selectedText = selected ? qd.questions[i].options[parseInt(selected.value)] : "No answer"; fbDiv.innerHTML = `<span class="text-red-700"><i class="fa-regular fa-circle-xmark"></i> Incorrect. Correct: ${correctAns}. Your answer: ${selectedText}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); fbDiv.parentElement?.classList.remove('quiz-feedback-correct'); }
+                }
+            }
+            const percent = (score/qd.questions.length)*100;
+            const resultDiv = document.getElementById('quiz-result-container');
+            const btn = document.getElementById('quiz-submit-btn');
+            btn.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent >= 75) {
+                if(currentQuiz === 'final_quiz') {
+                    resultDiv.innerHTML = `<div class="text-amber-500 text-6xl text-center">🏆</div><h3 class="text-2xl font-black text-center">Mastery Achieved!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><p class="text-center text-green-700">You are now proficient in Community‑Based Interventions for public health nursing.</p><button onclick="closeQuiz()" class="mt-4 w-full bg-cbi text-white py-2 rounded-lg">Close</button>`;
+                    return;
+                }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); if(qd.next === 'mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl text-center">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl text-center">✗</div><h3 class="text-2xl font-black text-center">Failed</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%). Need 75%.</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            const active = !document.body.classList.contains('recall-mode');
+            const toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-cbi'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-cbi'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
